@@ -7,7 +7,7 @@ El vídeo se graba en el navegador del usuario: cero coste de servidor por rende
 - `public/index.html` — toda la app (generar guion, editar escenas, vista previa, descargar MP4/WebM, paywall).
 - `src/worker.js` — API en Cloudflare Workers:
   - `POST /api/script` — guion con Workers AI (Llama 3.3 70B). 3 gratis al día por IP (KV `LIMITS`).
-  - `POST /api/voice` — voz en español con Workers AI (MeloTTS).
+  - `POST /api/voice` — voz en español con Workers AI (Deepgram Aura-2 es).
   - `POST /api/checkout` + `GET /api/activate` — suscripción Pro con Stripe Checkout; devuelve un token firmado (35 días).
 - Sin backend activo la app entra en **modo demo** (guiones de plantilla, sin voz).
 

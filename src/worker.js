@@ -72,9 +72,20 @@ async function api(req, env, url) {
       if (!q.ok) return json({ error: 'limit', message: 'Límite de voces gratis de hoy alcanzado.' }, 402);
     }
     if (!env.AI) return json({ error: 'no_ai', message: 'IA no configurada' }, 503);
-    const out = await env.AI.run(env.TTS_MODEL || '@cf/myshell-ai/melotts', { prompt: text, lang: 'es' });
-    if (!out || !out.audio) return json({ error: 'tts', message: 'No se pudo generar la voz' }, 502);
-    return json({ audio: out.audio });
+    const out = await env.AI.run(env.TTS_MODEL || '@cf/deepgram/aura-2-es', { text, encoding: 'mp3' }, { returnRawResponse: true });
+    let bytes;
+    if (out instanceof Response) {
+      if (!out.ok) return json({ error: 'tts', message: 'No se pudo generar la voz' }, 502);
+      bytes = new Uint8Array(await out.arrayBuffer());
+    } else if (out && out.audio) {
+      return json({ audio: out.audio });
+    } else if (out instanceof ReadableStream) {
+      bytes = new Uint8Array(await new Response(out).arrayBuffer());
+    }
+    if (!bytes || !bytes.length) return json({ error: 'tts', message: 'No se pudo generar la voz' }, 502);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return json({ audio: btoa(bin) });
   }
 
   if (path === '/api/checkout' && req.method === 'POST') {
