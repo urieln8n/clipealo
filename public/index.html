@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipéalo.ai — Convierte lo que aprendes de IA en Shorts</title>
+<meta name="claude:search" content="Web app that turns an AI topic into a vertical short video. The user types a topic, picks a format and style, edits the generated scenes and previews a 9:16 video with karaoke captions on a dark neon canvas. Similar to QuickTok or AI short video makers.">
+<meta name="description" content="Escribe un tema de IA y descarga un Short vertical con guion, subtítulos animados y voz. Sin editar.">
+<style>
+:root{--bg:#07070f;--card:#12121f;--line:#26263a;--fg:#f4f4fb;--mut:#9a9ab3;--ac:#22d3ee;--ac2:#e879f9}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a0b4a 0,transparent 60%),var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;max-width:1100px;margin:auto}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:var(--ac)}
+.sp{flex:1}
+.pill{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#1b1b2c;color:var(--fg);padding:10px 14px}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#0a0a14;border:0;font-weight:700}
+main{max-width:1100px;margin:auto;padding:0 18px 60px}
+.hero h1{font-size:clamp(28px,6vw,48px);line-height:1.05;letter-spacing:-1.5px;margin:18px 0 8px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0 0 18px;max-width:620px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+label.t{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--fg);background:#0b0b16;border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 12px;font-size:14px}
+.chips button.on{border-color:var(--ac);background:#0f2a33}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gen{width:100%;margin-top:16px;padding:14px;font-size:17px}
+.msg{color:var(--mut);font-size:14px;min-height:20px;margin:10px 0 0}
+.msg.warn{color:#fbbf24}
+.hidden{display:none!important}
+.split{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+.scene{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#0d0d18}
+.scene b{font-size:12px;color:var(--ac)}
+.scene input,.scene textarea{margin-top:6px;padding:8px 10px;font-size:14px}
+.scene textarea{min-height:52px}
+.preview{position:sticky;top:12px}
+canvas{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:18px;background:#000;display:block;margin:auto;border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btns label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+#render{flex:1}
+#dl a{display:block;text-align:center;margin-top:10px;color:var(--ac);font-weight:700}
+.pub{font-size:13px;color:var(--mut);margin-top:12px;white-space:pre-wrap;background:#0b0b16;border-radius:12px;padding:10px;border:1px solid var(--line)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.feats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;color:var(--mut)}
+.feats b{display:block;color:var(--fg);margin-bottom:4px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:18px;z-index:9}
+.modal .card{max-width:420px}
+.modal ul{padding-left:18px;color:var(--mut)}
+.price{font-size:34px;font-weight:800}.price small{font-size:14px;color:var(--mut);font-weight:400}
+@media(max-width:780px){.split{grid-template-columns:1fr}.preview{position:static}.feats{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Clipéalo<span>.ai</span></div>
+  <div class="sp"></div>
+  <span class="pill" id="plan">Gratis · 3 vídeos/día</span>
+  <button id="proBtn">Hazte Pro</button>
+</header>
+<main>
+  <section class="hero">
+    <h1>Lo que aprendes de IA, <em>convertido en Shorts</em>.</h1>
+    <p>Escribe un tema, elige formato y descarga tu vídeo vertical con guion, subtítulos animados y voz. Sin editar, en un minuto.</p>
+  </section>
+
+  <section class="card" id="step1">
+    <label class="t" for="topic">¿De qué va tu vídeo?</label>
+    <textarea id="topic" placeholder="Ej: Cómo usar Claude para resumir un PDF de 50 páginas"></textarea>
+    <label class="t">Formato</label>
+    <div class="chips" id="tplChips"></div>
+    <label class="t">Estilo</label>
+    <div class="chips" id="styleChips"></div>
+    <div class="row">
+      <div><label class="t" for="dur">Duración</label>
+        <select id="dur"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="45">45 s</option></select></div>
+      <div><label class="t" for="handle">Tu @ (sale en el vídeo)</label>
+        <input type="text" id="handle" placeholder="@tucuenta" maxlength="30"></div>
+    </div>
+    <button id="gen" class="primary">✨ Crear guion</button>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card hidden" id="step2">
+    <div class="split">
+      <div>
+        <label class="t" style="margin-top:0">Tu guion (puedes editarlo)</label>
+        <div id="scenes"></div>
+        <div class="pub" id="pub"></div>
+      </div>
+      <div class="preview">
+        <canvas id="cv" width="1080" height="1920"></canvas>
+        <div class="btns">
+          <button id="play">▶ Ver</button>
+          <label><input type="checkbox" id="voiceOn" checked> Voz IA</label>
+          <button id="render" class="primary">⬇ Descargar</button>
+        </div>
+        <p class="msg" id="msg2"></p>
+        <div id="dl"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feats">
+    <div><b>Formatos que funcionan</b>Herramienta explicada, 3 trucos, noticia, mito contra realidad y prompt antes/después.</div>
+    <div><b>Subtítulos tipo karaoke</b>Cada palabra se ilumina al ritmo de la voz, como los Shorts que más retienen.</div>
+    <div><b>Se renderiza en tu navegador</b>Sin colas ni esperas: el vídeo se crea en tu móvil o PC y lo descargas al momento.</div>
+  </section>
+</main>
+
+<div class="modal hidden" id="paywall">
+  <div class="card">
+    <h2 style="margin-top:0">Pásate a Pro</h2>
+    <p class="msg" id="payMsg" style="margin-top:0"></p>
+    <div class="price">9,90 € <small>/ mes</small></div>
+    <ul>
+      <li>Vídeos ilimitados</li>
+      <li>Sin marca de agua</li>
+      <li>Voz IA en todos los vídeos</li>
+      <li>Cancela cuando quieras</li>
+    </ul>
+    <div class="btns">
+      <button class="primary" id="payGo" style="flex:1">Continuar al pago</button>
+      <button id="payClose">Ahora no</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = (s) => document.querySelector(s);
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const TPL = { herramienta:'Explica una herramienta', trucos:'3 trucos', noticia:'Noticia de IA', mito:'Mito vs realidad', prompt:'Prompt antes/después' };
+const STY = { neon:'Neón', pizarra:'Pizarra', minimal:'Minimal' };
+const PAL = {
+  neon:   { bg1:'#0a0a1f', bg2:'#2a0b4a', fg:'#ffffff', ac:'#22d3ee', ac2:'#e879f9', box:'#000000', hiTxt:'#0a0a1f' },
+  pizarra:{ bg1:'#10291c', bg2:'#1f4430', fg:'#f8f5e6', ac:'#fde047', ac2:'#86efac', box:'#000000', hiTxt:'#10291c' },
+  minimal:{ bg1:'#f6f4ef', bg2:'#e6dfcf', fg:'#111111', ac:'#ff4d00', ac2:'#111111', box:'#ffffff', hiTxt:'#ffffff' },
+};
+const S = { tpl:'herramienta', style:'neon', title:'', tags:[], scenes:[], voice:null, demo:false, pro:false };
+let actx = null, TL = [], raf = 0, src = null, busy = false;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+
+// ---------- chips ----------
+function chips(el, map, key){
+  el.innerHTML = '';
+  Object.entries(map).forEach(([k,v]) => {
+    const b = document.createElement('button'); b.textContent = v; b.type = 'button';
+    if (S[key] === k) b.className = 'on';
+    b.onclick = () => { S[key] = k; chips(el, map, key); if (key === 'style' && S.scenes.length) draw(0.6); };
+    el.appendChild(b);
+  });
+}
+chips($('#tplChips'), TPL, 'tpl'); chips($('#styleChips'), STY, 'style');
+$('#handle').value = store.get('clp_handle') || '';
+
+// ---------- API ----------
+async function api(path, body){
+  const h = { 'content-type':'application/json' }; const tk = store.get('clp_token');
+  if (tk) h.authorization = 'Bearer ' + tk;
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
+  let d; try { d = await r.json(); } catch(e) { const err = new Error('no_api'); err.status = r.status; throw err; }
+  if (!r.ok) { const err = new Error(d.message || d.error || 'Error'); err.status = r.status; err.data = d; throw err; }
+  return d;
+}
+function tokenValid(){
+  const t = store.get('clp_token'); if (!t) return false;
+  try { const p = JSON.parse(atob(t.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp > Date.now(); } catch(e){ return false; }
+}
+function setPlan(){
+  S.pro = tokenValid();
+  $('#plan').textContent = S.pro ? 'Pro · ilimitado' : 'Gratis · 3 vídeos/día';
+  $('#proBtn').classList.toggle('hidden', S.pro);
+}
+setPlan();
+
+// ---------- guion de plantilla (modo demo / sin IA) ----------
+function localScript(topic, tpl){
+  const T = topic.replace(/[.?!¿¡]+/g,'').trim();
+  const L = {
+    herramienta:[['Deja de hacerlo a mano', `Si todavía haces esto a mano, mira esto: ${T}.`],['Qué es', 'En pocas palabras: la IA hace en segundos lo que antes te llevaba una hora.'],['Paso 1', 'Explícale tu objetivo con contexto, no con dos palabras sueltas.'],['Paso 2', 'Pide un primer resultado y corrígelo en una segunda vuelta.'],['El truco', 'Dale un ejemplo de lo que quieres. La calidad sube muchísimo.'],['Guárdalo', 'Guarda este vídeo y sígueme para aprender una IA nueva cada día.']],
+    trucos:[['3 trucos que nadie te cuenta', `Tres trucos sobre ${T} que te van a ahorrar horas.`],['Truco 1', 'Pide siempre el resultado en un formato concreto: tabla, lista o pasos.'],['Truco 2', 'Dile qué papel tiene: profesor, editor o experto en el tema.'],['Truco 3', 'Termina con: hazme tres preguntas antes de responder.'],['¿Cuál pruebas primero?', 'Dime en comentarios cuál vas a probar y sígueme para más.']],
+    noticia:[['Esto acaba de cambiar', `Atento, porque esto cambia las cosas: ${T}.`],['Qué ha pasado', 'Te lo resumo en una frase y sin tecnicismos.'],['Por qué importa', 'Porque te deja hacer más con menos tiempo y menos dinero.'],['Qué hacer hoy', 'Pruébalo hoy con una tarea pequeña y compara el resultado.'],['Sígueme', 'Cada día te cuento la novedad de IA que de verdad importa.']],
+    mito:[['¿Te lo has creído?', `Seguro que has oído esto sobre ${T}. Vamos a desmontarlo.`],['Mito 1', 'Que la IA lo hace todo sola. Falso: sin buen contexto, falla.'],['Realidad', 'Tú pones el criterio; la IA pone la velocidad.'],['Mito 2', 'Que hace falta saber programar. Falso: hace falta saber pedir.'],['Sígueme', 'Sígueme para más mitos de IA desmontados en treinta segundos.']],
+    prompt:[['Tu prompt está mal', `Así pide la mayoría cosas sobre ${T}, y por eso sale flojo.`],['Antes', 'Prompt flojo: hazme un texto sobre esto. Resultado: genérico.'],['Después', 'Prompt bueno: rol, objetivo, público, formato y un ejemplo.'],['Por qué funciona', 'Porque la IA ya no tiene que adivinar lo que quieres.'],['Guárdalo', 'Guarda esta plantilla y sígueme para más prompts que funcionan.']],
+  };
+  return { title: `${T} en 30 segundos`, hashtags:['#IA','#inteligenciaartificial','#aprendeIA','#shorts'], scenes: L[tpl].map(([screen, voice]) => ({ screen, voice })) };
+}
+
+// ---------- generar ----------
+function msg(t, warn, id){ const el = $(id || '#msg'); el.textContent = t || ''; el.classList.toggle('warn', !!warn); }
+$('#gen').onclick = async () => {
+  const topic = $('#topic').value.trim();
+  if (!topic) { msg('Escribe de qué va tu vídeo.', true); return; }
+  store.set('clp_handle', $('#handle').value.trim());
+  $('#gen').disabled = true; msg('Escribiendo tu guion…');
+  try {
+    const d = await api('/api/script', { topic, template: S.tpl, duration: Number($('#dur').value) });
+    setScript(d, false); msg('');
+  } catch(e) {
+    if (e.status === 402) { paywall(e.message); msg(e.message, true); }
+    else { setScript(localScript(topic, S.tpl), true); msg('Modo demo: guion de plantilla. La IA real se activa al publicar la app.', true); }
+  } finally { $('#gen').disabled = false; }
+};
+function setScript(d, demo){
+  S.title = d.title; S.tags = d.hashtags || []; S.scenes = d.scenes; S.voice = null; S.demo = demo;
+  if (demo) $('#voiceOn').checked = false;
+  renderScenes(); $('#step2').classList.remove('hidden'); $('#dl').innerHTML = '';
+  TL = timeline(); draw(0.6);
+  $('#step2').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function renderScenes(){
+  const box = $('#scenes'); box.innerHTML = '';
+  S.scenes.forEach((sc, i) => {
+    const d = document.createElement('div'); d.className = 'scene';
+    d.innerHTML = `<b>Escena ${i+1}${i===0?' · gancho':''}${i===S.scenes.length-1?' · cierre':''}</b><input type="text" maxlength="60" aria-label="Texto en pantalla"><textarea maxlength="200" aria-label="Voz"></textarea>`;
+    const [inp, ta] = [d.querySelector('input'), d.querySelector('textarea')];
+    inp.value = sc.screen; ta.value = sc.voice;
+    inp.oninput = () => { sc.screen = inp.value; TL = timeline(); draw(TL[i].start + 0.6); };
+    ta.oninput = () => { sc.voice = ta.value; S.voice = null; TL = timeline(); };
+    box.appendChild(d);
+  });
+  $('#pub').textContent = `Título: ${S.title}\n\nDescripción: ${S.scenes[0].voice}\n\n${S.tags.join(' ')}`;
+}
+
+// ---------- voz ----------
+async function ensureVoice(){
+  if (!$('#voiceOn').checked || S.voice) return;
+  if (S.demo) { $('#voiceOn').checked = false; msg('La voz IA funciona cuando la app está publicada.', true, '#msg2'); return; }
+  msg('Generando voz…', false, '#msg2');
+  try {
+    const r = await api('/api/voice', { text: S.scenes.map(s => s.voice).join(' ') });
+    const bin = Uint8Array.from(atob(r.audio), c => c.charCodeAt(0));
+    actx = actx || new AudioContext();
+    S.voice = await actx.decodeAudioData(bin.buffer);
+    msg('', false, '#msg2');
+  } catch(e) {
+    $('#voiceOn').checked = false;
+    if (e.status === 402) paywall(e.message);
+    msg('No se pudo crear la voz; el vídeo saldrá sin ella.', true, '#msg2');
+  }
+  TL = timeline();
+}
+
+// ---------- tiempos ----------
+function words(s){ return s.split(/\s+/).filter(Boolean); }
+function timeline(){
+  const w = S.scenes.map(s => Math.max(3, words(s.voice).length));
+  let durs;
+  if (S.voice && $('#voiceOn').checked) { const tot = S.voice.duration + 0.5, sum = w.reduce((a,b)=>a+b,0); durs = w.map(x => Math.max(1.2, tot * x / sum)); }
+  else durs = w.map(x => Math.max(2.4, x / 2.7 + 0.5));
+  let acc = 0; return durs.map(d => { const o = { start: acc, dur: d }; acc += d; return o; });
+}
+function sceneAt(t){ const i = TL.findIndex(s => t < s.start + s.dur); return i < 0 ? TL.length - 1 : i; }
+
+// ---------- dibujo ----------
+function rr(x,y,w,h,r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else { ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); } }
+function wrap(text, maxW){
+  const out = []; let line = '';
+  words(text).forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+  if (line) out.push(line); return out;
+}
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+function draw(t){
+  const W = 1080, H = 1920, p = PAL[S.style];
+  if (!TL.length) return;
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, p.bg1); g.addColorStop(1, p.bg2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6; i++) {
+    const x = (Math.sin(t * 0.35 + i * 1.7) * 0.42 + 0.5) * W, y = ((i * 0.19 + t * 0.018) % 1) * H;
+    ctx.beginPath(); ctx.arc(x, y, 140 + i * 35, 0, 7); ctx.fillStyle = (i % 2 ? p.ac : p.ac2) + '1c'; ctx.fill();
+  }
+  if (S.style === 'pizarra') { ctx.strokeStyle = p.fg + '10'; ctx.lineWidth = 2; for (let y = 0; y < H; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
+
+  const n = TL.length, i = sceneAt(t), seg = TL[i], sc = S.scenes[i], lt = t - seg.start, f = Math.min(1, Math.max(0, lt / seg.dur));
+  // barras de progreso tipo stories
+  const gap = 10, bw = (W - 80 - gap * (n - 1)) / n;
+  for (let k = 0; k < n; k++) {
+    const x = 40 + k * (bw + gap); ctx.fillStyle = p.fg + '33'; rr(x, 48, bw, 8, 4); ctx.fill();
+    const fill = k < i ? 1 : k === i ? f : 0; if (fill) { ctx.fillStyle = p.ac; rr(x, 48, bw * fill, 8, 4); ctx.fill(); }
+  }
+  const handle = $('#handle').value.trim();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.fg + 'cc'; ctx.font = '600 40px system-ui,sans-serif';
+  if (handle) ctx.fillText(handle.startsWith('@') ? handle : '@' + handle, 48, 110);
+  ctx.textAlign = 'right'; ctx.fillStyle = p.ac; ctx.fillText(`${i + 1}/${n}`, W - 48, 110);
+
+  // texto grande con entrada "pop"
+  const s = lt < 0.35 ? 0.82 + 0.18 * ease(lt / 0.35) : 1, a = Math.min(1, lt / 0.2);
+  ctx.save(); ctx.translate(W / 2, 760); ctx.scale(s, s); ctx.globalAlpha = a;
+  ctx.textAlign = 'center'; ctx.font = '900 108px system-ui,sans-serif';
+  let lines = wrap(sc.screen.toUpperCase(), 920);
+  if (lines.length > 3) { ctx.font = '900 84px system-ui,sans-serif'; lines = wrap(sc.screen.toUpperCase(), 940); }
+  const lh = parseInt(ctx.font.match(/(\d+)px/)[1], 10) * 1.08, y0 = -(lines.length - 1) * lh / 2;
+  lines.forEach((ln, k) => {
+    ctx.shadowColor = '#00000066'; ctx.shadowBlur = S.style === 'minimal' ? 0 : 24;
+    ctx.fillStyle = i === 0 && k === lines.length - 1 ? p.ac : p.fg; ctx.fillText(ln, 0, y0 + k * lh);
+  });
+  ctx.restore(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+
+  // subtítulos karaoke
+  const ws = words(sc.voice);
+  if (ws.length) {
+    const wi = Math.min(ws.length - 1, Math.floor(f * ws.length)), cs = Math.floor(wi / 4) * 4, chunk = ws.slice(cs, cs + 4);
+    let fs = 64; ctx.font = `800 ${fs}px system-ui,sans-serif`;
+    const space = () => ctx.measureText(' ').width;
+    let tot = chunk.reduce((a, w) => a + ctx.measureText(w).width, 0) + space() * (chunk.length - 1) + 40;
+    if (tot > 980) { fs = Math.floor(fs * 980 / tot); ctx.font = `800 ${fs}px system-ui,sans-serif`; tot = chunk.reduce((a, w) => a + ctx.measureText(w).width, 0) + space() * (chunk.length - 1) + 40; }
+    const yS = 1420; ctx.fillStyle = p.box + (S.style === 'minimal' ? 'dd' : '88'); rr(W / 2 - tot / 2 - 20, yS - fs * 0.85, tot + 40, fs * 1.7, 24); ctx.fill();
+    let x = W / 2 - tot / 2 + 20; ctx.textAlign = 'left';
+    chunk.forEach((w, k) => {
+      const ww = ctx.measureText(w).width;
+      if (cs + k === wi) { ctx.fillStyle = p.ac; rr(x - 10, yS - fs * 0.62, ww + 20, fs * 1.24, 14); ctx.fill(); ctx.fillStyle = p.hiTxt; }
+      else ctx.fillStyle = p.fg;
+      ctx.fillText(w, x, yS); x += ww + space();
+    });
+  }
+  // botón de cierre
+  if (i === n - 1) {
+    const pulse = 1 + Math.sin(t * 6) * 0.03; ctx.save(); ctx.translate(W / 2, 1120); ctx.scale(pulse, pulse);
+    ctx.fillStyle = p.ac; rr(-230, -55, 460, 110, 55); ctx.fill();
+    ctx.fillStyle = p.hiTxt; ctx.textAlign = 'center'; ctx.font = '800 52px system-ui,sans-serif'; ctx.fillText('SÍGUEME  ➜', 0, 4); ctx.restore();
+  }
+  if (!S.pro) { ctx.textAlign = 'center'; ctx.fillStyle = p.fg + '88'; ctx.font = '600 34px system-ui,sans-serif'; ctx.fillText('Hecho con Clipéalo.ai', W / 2, 1850); }
+}
+
+// ---------- reproducción y exportación ----------
+function whoosh(dest){
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(), now = actx.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(260, now); o.frequency.exponentialRampToValueAtTime(900, now + 0.16);
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.07, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+  o.connect(g); g.connect(actx.destination); if (dest) g.connect(dest); o.start(now); o.stop(now + 0.22);
+}
+function stop(){ cancelAnimationFrame(raf); if (src) { try { src.stop(); } catch(e){} src = null; } }
+function play(onEnd, dest){
+  stop(); TL = timeline(); const total = TL[TL.length - 1].start + TL[TL.length - 1].dur;
+  if (S.voice && $('#voiceOn').checked) { src = actx.createBufferSource(); src.buffer = S.voice; src.connect(actx.destination); if (dest) src.connect(dest); src.start(); }
+  const t0 = performance.now(); let last = -1;
+  const frame = () => {
+    const t = (performance.now() - t0) / 1000;
+    if (t >= total) { draw(total - 0.01); onEnd && onEnd(); return; }
+    const i = sceneAt(t); if (i !== last) { if (last >= 0) whoosh(dest); last = i; }
+    draw(t); raf = requestAnimationFrame(frame);
+  };
+  frame();
+}
+$('#play').onclick = async () => {
+  if (busy) return; busy = true; $('#play').disabled = true;
+  actx = actx || new AudioContext(); await actx.resume(); await ensureVoice();
+  play(() => { busy = false; $('#play').disabled = false; });
+};
+$('#render').onclick = async () => {
+  if (busy) return;
+  if (!window.MediaRecorder || !cv.captureStream) { msg('Tu navegador no puede grabar vídeo. Prueba con Chrome.', true, '#msg2'); return; }
+  busy = true; $('#render').disabled = true; $('#play').disabled = true; $('#dl').innerHTML = '';
+  actx = actx || new AudioContext(); await actx.resume(); await ensureVoice();
+  const dest = actx.createMediaStreamDestination();
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : undefined);
+  const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const type = rec.mimeType || mime || 'video/webm', blob = new Blob(chunks, { type });
+    const name = (S.title || 'short').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + (type.includes('mp4') ? '.mp4' : '.webm');
+    const u = URL.createObjectURL(blob);
+    $('#dl').innerHTML = `<a href="${u}" download="${name}">⬇ Guardar ${name}</a>`;
+    try { $('#dl a').click(); } catch(e){}
+    msg(type.includes('mp4') ? '¡Listo! Vídeo MP4 vertical 1080×1920.' : '¡Listo! Si tu red social no acepta WebM, conviértelo a MP4.', false, '#msg2');
+    busy = false; $('#render').disabled = false; $('#play').disabled = false;
+  };
+  msg('Grabando… deja esta pestaña abierta hasta que termine.', false, '#msg2');
+  rec.start(250); play(() => setTimeout(() => rec.stop(), 300), dest);
+};
+
+// ---------- pagos ----------
+function paywall(text){ $('#payMsg').textContent = text || 'Crea vídeos sin límite y sin marca de agua.'; $('#paywall').classList.remove('hidden'); }
+$('#proBtn').onclick = () => paywall();
+$('#payClose').onclick = () => $('#paywall').classList.add('hidden');
+$('#payGo').onclick = async () => {
+  $('#payGo').disabled = true;
+  try { const d = await api('/api/checkout', {}); location.href = d.url; }
+  catch(e) { $('#payMsg').textContent = e.message === 'no_api' ? 'Los pagos se activan cuando la app esté publicada.' : e.message; $('#payGo').disabled = false; }
+};
+const sid = new URLSearchParams(location.search).get('session_id');
+if (sid) {
+  api('/api/activate?session_id=' + encodeURIComponent(sid))
+    .then(d => { store.set('clp_token', d.token); setPlan(); msg('¡Ya eres Pro! Vídeos ilimitados y sin marca de agua.'); })
+    .catch(e => msg(e.message, true))
+    .finally(() => { try { history.replaceState(null, '', location.pathname); } catch(e){} });
+}
+})();
+</script>
+</body>
+</html>

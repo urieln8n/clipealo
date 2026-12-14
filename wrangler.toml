@@ -1,0 +1,18 @@
+name = "clipealo"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "d998127e26cc4776809fbc2c5f51c34c"
+
+[vars]
+FREE_PER_DAY = "3"
+# Secretos (no van aquí): STRIPE_SECRET_KEY, STRIPE_PRICE_ID, TOKEN_SECRET
