@@ -65,7 +65,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:18px;backgroun
 <main>
   <section class="hero">
     <h1>Lo que aprendes de IA, <em>convertido en Shorts</em>.</h1>
-    <p>Escribe un tema, elige formato y descarga tu vídeo vertical con guion, subtítulos animados y voz. Sin editar, en un minuto.</p>
+    <p>Graba tu pantalla usando una IA, escribe el tema y descarga un Short vertical con guion, voz, subtítulos y zooms automáticos. Sin editar.</p>
   </section>
 
   <section class="card" id="step1">
@@ -81,6 +81,9 @@ canvas{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:18px;backgroun
       <div><label class="t" for="handle">Tu @ (sale en el vídeo)</label>
         <input type="text" id="handle" placeholder="@tucuenta" maxlength="30"></div>
     </div>
+    <label class="t" for="rec">Tu grabación de pantalla <span style="color:var(--mut);font-weight:400">(opcional, recomendado)</span></label>
+    <input type="file" id="rec" accept="video/*">
+    <p class="msg" id="recMsg" style="margin-top:6px">Graba cómo usas la herramienta (con OBS, la grabadora del móvil o Win+G). Saldrá de fondo con zoom en cada escena.</p>
     <button id="gen" class="primary">✨ Crear guion</button>
     <p class="msg" id="msg"></p>
   </section>
@@ -106,7 +109,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:18px;backgroun
   </section>
 
   <section class="feats">
-    <div><b>Formatos que funcionan</b>Herramienta explicada, 3 trucos, noticia, mito contra realidad y prompt antes/después.</div>
+    <div><b>Tu pantalla, convertida en Short</b>Sube tu grabación y Clipéalo la recorta en vertical, hace zoom en cada escena y la acelera para que quepa.</div>
     <div><b>Subtítulos tipo karaoke</b>Cada palabra se ilumina al ritmo de la voz, como los Shorts que más retienen.</div>
     <div><b>Se renderiza en tu navegador</b>Sin colas ni esperas: el vídeo se crea en tu móvil o PC y lo descargas al momento.</div>
   </section>
@@ -142,7 +145,7 @@ const PAL = {
   minimal:{ bg1:'#f6f4ef', bg2:'#e6dfcf', fg:'#111111', ac:'#ff4d00', ac2:'#111111', box:'#ffffff', hiTxt:'#ffffff' },
 };
 const S = { tpl:'herramienta', style:'neon', title:'', tags:[], scenes:[], voice:null, demo:false, pro:false };
-let actx = null, TL = [], raf = 0, src = null, busy = false;
+let actx = null, TL = [], raf = 0, src = null, busy = false, vid = null;
 const cv = $('#cv'), ctx = cv.getContext('2d');
 
 // ---------- chips ----------
@@ -157,6 +160,17 @@ function chips(el, map, key){
 }
 chips($('#tplChips'), TPL, 'tpl'); chips($('#styleChips'), STY, 'style');
 $('#handle').value = store.get('clp_handle') || '';
+$('#rec').onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (vid) { try { vid.pause(); URL.revokeObjectURL(vid.src); } catch(_){} vid = null; }
+  if (!f) { if (TL.length) draw(0.6); return; }
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.loop = true;
+  v.onloadeddata = () => { vid = v; $('#recMsg').textContent = `Grabación lista (${Math.round(v.duration)} s). Se ajustará a la duración del Short.`; try { v.currentTime = Math.min(1, v.duration / 3); } catch(_){} };
+  v.onseeked = () => { if (TL.length && !busy) draw(0.6); };
+  v.onerror = () => { $('#recMsg').textContent = 'No puedo leer ese vídeo. Prueba con un MP4.'; };
+  v.src = URL.createObjectURL(f);
+};
 
 // ---------- API ----------
 async function api(path, body){
@@ -276,6 +290,8 @@ function draw(t){
   }
   if (S.style === 'pizarra') { ctx.strokeStyle = p.fg + '10'; ctx.lineWidth = 2; for (let y = 0; y < H; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
 
+  const hasV = !!(vid && vid.readyState >= 2 && vid.videoWidth);
+  const titleY = hasV ? 330 : 760, subY = hasV ? 1500 : 1420, ctaY = hasV ? 1660 : 1120;
   const n = TL.length, i = sceneAt(t), seg = TL[i], sc = S.scenes[i], lt = t - seg.start, f = Math.min(1, Math.max(0, lt / seg.dur));
   // barras de progreso tipo stories
   const gap = 10, bw = (W - 80 - gap * (n - 1)) / n;
@@ -288,12 +304,13 @@ function draw(t){
   if (handle) ctx.fillText(handle.startsWith('@') ? handle : '@' + handle, 48, 110);
   ctx.textAlign = 'right'; ctx.fillStyle = p.ac; ctx.fillText(`${i + 1}/${n}`, W - 48, 110);
 
+  if (hasV) drawVideo(p, i, lt, seg);
   // texto grande con entrada "pop"
   const s = lt < 0.35 ? 0.82 + 0.18 * ease(lt / 0.35) : 1, a = Math.min(1, lt / 0.2);
-  ctx.save(); ctx.translate(W / 2, 760); ctx.scale(s, s); ctx.globalAlpha = a;
-  ctx.textAlign = 'center'; ctx.font = '900 108px system-ui,sans-serif';
+  ctx.save(); ctx.translate(W / 2, titleY); ctx.scale(s, s); ctx.globalAlpha = a;
+  ctx.textAlign = 'center'; ctx.font = `900 ${hasV ? 92 : 108}px system-ui,sans-serif`;
   let lines = wrap(sc.screen.toUpperCase(), 920);
-  if (lines.length > 3) { ctx.font = '900 84px system-ui,sans-serif'; lines = wrap(sc.screen.toUpperCase(), 940); }
+  if (lines.length > (hasV ? 2 : 3)) { ctx.font = `900 ${hasV ? 72 : 84}px system-ui,sans-serif`; lines = wrap(sc.screen.toUpperCase(), 940); }
   const lh = parseInt(ctx.font.match(/(\d+)px/)[1], 10) * 1.08, y0 = -(lines.length - 1) * lh / 2;
   lines.forEach((ln, k) => {
     ctx.shadowColor = '#00000066'; ctx.shadowBlur = S.style === 'minimal' ? 0 : 24;
@@ -309,7 +326,7 @@ function draw(t){
     const space = () => ctx.measureText(' ').width;
     let tot = chunk.reduce((a, w) => a + ctx.measureText(w).width, 0) + space() * (chunk.length - 1) + 40;
     if (tot > 980) { fs = Math.floor(fs * 980 / tot); ctx.font = `800 ${fs}px system-ui,sans-serif`; tot = chunk.reduce((a, w) => a + ctx.measureText(w).width, 0) + space() * (chunk.length - 1) + 40; }
-    const yS = 1420; ctx.fillStyle = p.box + (S.style === 'minimal' ? 'dd' : '88'); rr(W / 2 - tot / 2 - 20, yS - fs * 0.85, tot + 40, fs * 1.7, 24); ctx.fill();
+    const yS = subY; ctx.fillStyle = p.box + (S.style === 'minimal' ? 'dd' : '88'); rr(W / 2 - tot / 2 - 20, yS - fs * 0.85, tot + 40, fs * 1.7, 24); ctx.fill();
     let x = W / 2 - tot / 2 + 20; ctx.textAlign = 'left';
     chunk.forEach((w, k) => {
       const ww = ctx.measureText(w).width;
@@ -320,11 +337,22 @@ function draw(t){
   }
   // botón de cierre
   if (i === n - 1) {
-    const pulse = 1 + Math.sin(t * 6) * 0.03; ctx.save(); ctx.translate(W / 2, 1120); ctx.scale(pulse, pulse);
+    const pulse = 1 + Math.sin(t * 6) * 0.03; ctx.save(); ctx.translate(W / 2, ctaY); ctx.scale(pulse, pulse);
     ctx.fillStyle = p.ac; rr(-230, -55, 460, 110, 55); ctx.fill();
     ctx.fillStyle = p.hiTxt; ctx.textAlign = 'center'; ctx.font = '800 52px system-ui,sans-serif'; ctx.fillText('SÍGUEME  ➜', 0, 4); ctx.restore();
   }
   if (!S.pro) { ctx.textAlign = 'center'; ctx.fillStyle = p.fg + '88'; ctx.font = '600 34px system-ui,sans-serif'; ctx.fillText('Hecho con Clipéalo.ai', W / 2, 1850); }
+}
+
+const FOC = [[0.5,0.5],[0.28,0.35],[0.72,0.38],[0.4,0.66],[0.66,0.62],[0.5,0.3]];
+function drawVideo(p, i, lt, seg){
+  const PX = 40, PY = 520, PW = 1000, PH = 840, vw = vid.videoWidth, vh = vid.videoHeight;
+  const base = Math.max(PW / vw, PH / vh), z = 1 + 0.28 * ease(Math.min(1, lt / seg.dur)), sc = base * z;
+  const f = FOC[i % FOC.length], sw = PW / sc, sh = PH / sc;
+  const sx = Math.max(0, Math.min(vw - sw, f[0] * vw - sw / 2)), sy = Math.max(0, Math.min(vh - sh, f[1] * vh - sh / 2));
+  ctx.save(); ctx.shadowColor = '#00000088'; ctx.shadowBlur = 40; ctx.fillStyle = '#000000'; rr(PX, PY, PW, PH, 36); ctx.fill(); ctx.restore();
+  ctx.save(); rr(PX, PY, PW, PH, 36); ctx.clip(); ctx.drawImage(vid, sx, sy, sw, sh, PX, PY, PW, PH); ctx.restore();
+  ctx.strokeStyle = p.ac; ctx.lineWidth = 6; rr(PX, PY, PW, PH, 36); ctx.stroke();
 }
 
 // ---------- reproducción y exportación ----------
@@ -335,14 +363,15 @@ function whoosh(dest){
   g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.07, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
   o.connect(g); g.connect(actx.destination); if (dest) g.connect(dest); o.start(now); o.stop(now + 0.22);
 }
-function stop(){ cancelAnimationFrame(raf); if (src) { try { src.stop(); } catch(e){} src = null; } }
+function stop(){ cancelAnimationFrame(raf); if (vid) vid.pause(); if (src) { try { src.stop(); } catch(e){} src = null; } }
 function play(onEnd, dest){
   stop(); TL = timeline(); const total = TL[TL.length - 1].start + TL[TL.length - 1].dur;
   if (S.voice && $('#voiceOn').checked) { src = actx.createBufferSource(); src.buffer = S.voice; src.connect(actx.destination); if (dest) src.connect(dest); src.start(); }
+  if (vid && vid.readyState >= 2) { try { vid.currentTime = 0; vid.playbackRate = Math.max(0.5, Math.min(4, vid.duration / total)); vid.play().catch(() => {}); } catch(_){} }
   const t0 = performance.now(); let last = -1;
   const frame = () => {
     const t = (performance.now() - t0) / 1000;
-    if (t >= total) { draw(total - 0.01); onEnd && onEnd(); return; }
+    if (t >= total) { draw(total - 0.01); if (vid) vid.pause(); onEnd && onEnd(); return; }
     const i = sceneAt(t); if (i !== last) { if (last >= 0) whoosh(dest); last = i; }
     draw(t); raf = requestAnimationFrame(frame);
   };
