@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipéalo para clippers — gana dinero con clips en español</title>
+<meta name="description" content="Calcula cuánto puedes ganar con el clipping y reserva tu plaza en Clipéalo para clippers: cortar, subtitular y medir tus ganancias por campaña, en español.">
+<link rel="canonical" href="https://clips.andresrendon.com/clippers/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+:root{--bg:#07070f;--card:#12121f;--line:#26263a;--fg:#f4f4fb;--mut:#9a9ab3;--ac:#22d3ee;--ac2:#e879f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:0 auto;padding:0 18px}
+a{color:var(--ac)}
+h1,h2,h3{line-height:1.1;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.main{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#07070f}
+.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}
+nav .w{display:flex;justify-content:space-between;align-items:center;min-height:60px}
+nav b{font-weight:800;font-size:18px}
+nav b span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{padding:48px 0 34px;text-align:center}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mut);margin-bottom:18px}
+.hero h1{font-size:clamp(34px,7vw,60px);font-weight:800;max-width:16ch;margin:0 auto 16px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:56ch;margin:0 auto 26px;font-size:18px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+</style>
+<nav><div class="w"><b>Clipéalo<span>.ai</span></b><a href="/" style="color:var(--mut);text-decoration:none;font-size:15px">Probar gratis →</a></div></nav>
+<header class="hero"><div class="w">
+<div class="tag">Para clippers en español · acceso anticipado</div>
+<h1>Clips que <em>cobran</em>, sin pasarte el día editando</h1>
+<p>El clipping paga por cada mil visitas de tus clips. Clipéalo te ayuda a sacar más clips en menos tiempo y a saber cuánto llevas ganado en cada campaña.</p>
+<div class="ctas"><a class="btn main" id="ctaTop" href="#reserva">Reservar plaza de fundador</a><a class="btn sec" href="#calcula">¿Cuánto puedo ganar?</a></div>
+</div></header>
+
+<style>
+.calc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:30px}}
+.calc h2{font-size:26px;margin-bottom:6px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label span{color:var(--mut);font-weight:400}
+input{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0b16;color:var(--fg)}
+.out{background:#0b0b16;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:center}
+.out small{color:var(--mut)}
+.out b{font-size:clamp(40px,8vw,58px);font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;margin:6px 0}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+section.s{padding:30px 0}
+</style>
+<section class="s" id="calcula"><div class="w">
+<div class="calc">
+<form id="f" autocomplete="off">
+<h2>Calculadora de clipping</h2>
+<p class="hint" style="margin:0">Las campañas pagan una tarifa fija por cada 1.000 visitas aprobadas.</p>
+<label for="c">Clips que publicas al mes</label><input id="c" type="number" min="0" step="1" value="60" inputmode="numeric">
+<label for="v">Visitas medias por clip</label><input id="v" type="number" min="0" step="500" value="5000" inputmode="numeric">
+<label for="cpm">Pago por 1.000 visitas <span>(en dólares)</span></label><input id="cpm" type="number" min="0" step="0.05" value="1" inputmode="decimal">
+<p class="hint">En noviembre de 2026 la tarifa típica rondaba 1 $ por cada 1.000 visitas en las campañas del mayor mercado de clipping. Muchas campañas ponen un mínimo de visitas por clip y un máximo de pago.</p>
+</form>
+<div class="out" aria-live="polite">
+<small>Ganarías al mes, aprox.</small>
+<b id="m">300 $</b>
+<small id="detail"></small>
+<p class="hint">Es una estimación: depende de que la campaña apruebe tus clips, de su presupuesto y de las comisiones al retirar. La mayoría de clippers empiezan ganando poco.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.feat{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.f h3{font-size:19px;margin:8px 0 6px}
+.f p{color:var(--mut);margin:0;font-size:15px}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.st.ok{background:rgba(34,211,238,.15);color:var(--ac)}
+.st.soon{background:rgba(232,121,249,.15);color:var(--ac2)}
+.s h2.t{font-size:clamp(26px,4.5vw,36px);margin-bottom:16px}
+</style>
+<section class="s"><div class="w">
+<h2 class="t">Qué tienes y qué llega</h2>
+<div class="feat">
+<div class="f"><span class="st ok">Ya disponible</span><h3>Vertical, subtítulos y voz</h3><p>Formato 1080×1920, subtítulos tipo karaoke y voz en español, desde el navegador.</p></div>
+<div class="f"><span class="st soon">En desarrollo</span><h3>Corta vídeos largos</h3><p>Pegas el vídeo de la campaña y te propone los mejores momentos para convertir en clips.</p></div>
+<div class="f"><span class="st soon">En desarrollo</span><h3>Panel de ganancias</h3><p>Visitas y dinero por campaña y por clip, para saber dónde merece la pena seguir.</p></div>
+</div>
+</div></section>
+
+<style>
+.price{background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(232,121,249,.12));border:1px solid var(--line);border-radius:24px;padding:28px;text-align:center}
+.price .p{font-size:clamp(44px,9vw,64px);font-weight:800;margin:6px 0}
+.price .p small{font-size:18px;color:var(--mut);font-weight:500}
+.price ul{list-style:none;padding:0;margin:16px auto 22px;max-width:420px;text-align:left;color:var(--mut)}
+.price li{padding:7px 0;border-bottom:1px solid var(--line)}
+.price li::before{content:"✓ ";color:var(--ac);font-weight:700}
+</style>
+<section class="s" id="reserva"><div class="w">
+<div class="price">
+<span class="st soon">Plazas de fundador</span>
+<div class="p">9,90 € <small>/ mes</small></div>
+<p style="color:var(--mut);margin:0">Precio de fundador para siempre. <b style="color:var(--fg)">Hoy no pagas nada</b>: reservas tu plaza y te avisamos al abrir.</p>
+<ul><li>Todo lo de Clipéalo, sin límite de vídeos</li><li>Corte de vídeos largos y panel de ganancias en cuanto salgan</li><li>Grupo de clippers en español para compartir campañas</li></ul>
+<div class="ctas"><a class="btn main" id="wa" href="#" target="_blank" rel="noopener">Reservar por WhatsApp</a><a class="btn sec" href="/">Probar Clipéalo gratis</a></div>
+<p class="hint">Escríbenos al 645 46 63 08 si el botón no se abre.</p>
+</div>
+</div></section>
+
+<style>
+.crea{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.crea h2{font-size:24px;margin-bottom:6px}
+.crea p{color:var(--mut);margin:0;max-width:56ch}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;cursor:pointer;min-height:30px}
+details p{color:var(--mut);margin:8px 0 0}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0;color:var(--mut);font-size:14px}
+</style>
+<section class="s"><div class="w">
+<div class="crea"><div><h2>¿Eres creador o tienes un negocio?</h2><p>Si quieres que otros corten tus vídeos y los muevan por Instagram, TikTok y YouTube, te montamos la campaña de clipping y la gestionamos.</p></div><a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener">Quiero mi campaña</a></div>
+</div></section>
+
+<section class="s"><div class="w" style="max-width:760px">
+<h2 class="t">Preguntas frecuentes</h2>
+<details><summary>¿Qué es el clipping?</summary><p>Cortar fragmentos de vídeos largos de un creador o marca y publicarlos como clips cortos. El creador paga una tarifa por cada 1.000 visitas que consiguen tus clips dentro de su campaña.</p></details>
+<details><summary>¿Puedo clipear a cualquier creador?</summary><p>No. Solo dentro de campañas en las que el creador o la marca autoriza y paga por sus clips. Publicar vídeos ajenos sin permiso puede acabar en denuncias por derechos de autor.</p></details>
+<details><summary>¿Cuánto se gana de verdad?</summary><p>Depende de tus visitas y de la tarifa de cada campaña. Al principio se gana poco: lo que marca la diferencia es publicar mucho y aprender qué momentos funcionan. Usa la calculadora para ver tu caso.</p></details>
+<details><summary>¿Cuándo abre la versión para clippers?</summary><p>Estamos construyéndola. Quien reserva plaza la prueba primero y mantiene el precio de fundador.</p></details>
+</div></section>
+<footer><div class="w">Clipéalo.ai · Hecho por <a href="https://andresrendon.com">Andrés AI Studio</a> · L'Hospitalet de Llobregat</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(v);
+function draw(){const c=Math.max(0,+$("c").value||0),v=Math.max(0,+$("v").value||0),cpm=Math.max(0,+$("cpm").value||0);
+const views=c*v,m=views/1000*cpm;$("m").textContent=fmt(m);
+$("detail").textContent=`${views.toLocaleString("es-ES")} visitas al mes · unos ${fmt(m*12)} al año`;}
+$("f").addEventListener("input",draw);$("f").addEventListener("submit",e=>e.preventDefault());draw();
+const W="https://wa.me/34645466308?text=";
+$("wa").href=W+encodeURIComponent("Hola, quiero reservar mi plaza de fundador en Clipéalo para clippers.");
+$("wa2").href=W+encodeURIComponent("Hola, tengo contenido y quiero una campaña de clipping.");
+}
+</script>
+</body>
+</html>
