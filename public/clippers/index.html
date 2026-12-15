@@ -3,150 +3,294 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clipéalo para clippers — gana dinero con clips en español</title>
-<meta name="description" content="Calcula cuánto puedes ganar con el clipping y reserva tu plaza en Clipéalo para clippers: cortar, subtitular y medir tus ganancias por campaña, en español.">
+<title>Clipéalo para clippers: corta más clips y sabe cuánto ganas</title>
+<meta name="description" content="Calcula cuánto puedes ganar con el clipping y reserva tu plaza de fundador en Clipéalo: clips verticales con subtítulos y voz en español, y pronto corte de vídeos largos y panel de ganancias.">
 <link rel="canonical" href="https://clips.andresrendon.com/clippers/">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<meta property="og:title" content="Clipéalo para clippers">
+<meta property="og:description" content="Un vídeo largo, diez clips, cada visita cuenta. Calcula lo que ganas y reserva tu plaza de fundador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
-:root{--bg:#07070f;--card:#12121f;--line:#26263a;--fg:#f4f4fb;--mut:#9a9ab3;--ac:#22d3ee;--ac2:#e879f9}
+:root{
+ --panel:#E9EBF0;   /* gris de panel de editor */
+ --ink:#16181D;     /* texto */
+ --mute:#5B6170;
+ --rule:#C9CDD6;
+ --video:#5B3FE0;   /* pista de vídeo */
+ --audio:#13976A;   /* pista de audio */
+ --mark:#FFC21A;    /* marcas de entrada/salida */
+ --head:#E8323A;    /* cabezal de reproducción */
+ --paper:#F7F8FA;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1080px;margin:0 auto;padding:0 18px}
-a{color:var(--ac)}
-h1,h2,h3{line-height:1.1;margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px}
-.btn.main{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#07070f}
-.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--line)}
-:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--panel);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.02;letter-spacing:-.01em}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--video);outline-offset:3px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:10px;font:700 17px/1 Archivo,sans-serif;text-decoration:none;border:2px solid var(--ink);cursor:pointer}
+.btn.go{background:var(--ink);color:#fff}
+.btn.go:hover{background:var(--video);border-color:var(--video)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:#fff}
+.wa{width:20px;height:20px;flex:none}
+
+/* barra superior */
+.top{display:flex;justify-content:space-between;align-items:center;min-height:68px}
+.logo{font-weight:900;font-size:21px;font-variation-settings:"wdth" 112;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo i{width:12px;height:22px;background:var(--head);border-radius:2px;display:inline-block;position:relative}
+.logo i::before{content:"";position:absolute;top:-5px;left:-4px;border:10px solid transparent;border-top:8px solid var(--head);border-bottom:0}
+.top .btn{min-height:42px;padding:0 16px;font-size:15px}
+
+/* portada */
+.hero{padding:34px 0 0}
+.hero h1{font-size:clamp(46px,9.6vw,116px);font-variation-settings:"wdth" 64;font-weight:900;line-height:.92;letter-spacing:-.005em;max-width:11ch}
+.hero h1 span{display:block}
+.hero .lead{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:44ch;margin-top:22px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+/* línea de tiempo */
+.tl{margin:46px 0 0;background:var(--ink);color:#fff;padding:18px 0 22px;position:relative;overflow:hidden}
+.tl .ruler span:nth-child(even){display:var(--even,inline)}@media(max-width:699px){.tl .ruler{--even:none}}
+.tl .ruler{display:flex;justify-content:space-between;font-size:12px;color:#8D93A3;padding:0 20px 8px;font-variant-numeric:tabular-nums}
+.track{position:relative;height:74px;margin:0 20px}
+.frames{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px}
+.frames b{border-radius:3px;background:var(--c)}
+.clip{position:absolute;top:-4px;bottom:-4px;border:3px solid var(--mark);border-radius:6px;opacity:.25;transition:opacity .25s, background .25s}
+.clip.on{opacity:1;background:rgba(255,194,26,.16)}
+.clip em{position:absolute;left:6px;top:-23px;font-style:normal;font-size:12px;font-weight:700;color:var(--mark);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wave{display:block;width:calc(100% - 40px);height:46px;margin:14px 20px 0}
+.head{position:absolute;top:8px;bottom:8px;left:20px;width:2px;background:var(--head);transform:translateX(0);z-index:3}
+.head::before{content:"";position:absolute;top:-2px;left:-7px;border:8px solid transparent;border-top:10px solid var(--head);border-bottom:0}
+.tl .read{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:16px 20px 0;font-size:15px;color:#B9BECB}
+.tl .read strong{color:#fff;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* secciones */
+section{padding:84px 0 0}
+.sh{display:grid;gap:12px;margin-bottom:30px;max-width:60ch}
+.sh h2{font-size:clamp(34px,5.6vw,60px);font-variation-settings:"wdth" 70;font-weight:900}
+.sh p{color:var(--mute);font-size:18px}
+
+/* calculadora */
+.calc{display:grid;gap:30px;grid-template-columns:minmax(0,1fr);background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:22px}
+@media(min-width:880px){.calc{grid-template-columns:minmax(0,5fr) minmax(0,6fr);padding:34px}}
+.field{margin-bottom:22px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:16px;margin-bottom:10px}
+.field output{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--video);cursor:pointer}
+.note{font-size:14px;color:var(--mute);line-height:1.5}
+.res{display:flex;flex-direction:column;gap:16px}
+.money{font-size:clamp(64px,11vw,124px);font-weight:900;font-variation-settings:"wdth" 64;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.money small{display:block;margin:10px 0 0!important;font-size:.26em;font-variation-settings:"wdth" 100;font-weight:700;color:var(--mute);letter-spacing:0;margin-left:6px}
+.bars{height:120px;display:flex;align-items:flex-end;gap:2px;border-bottom:2px solid var(--ink);padding-top:6px}
+.bars i{flex:1 1 0;background:var(--video);border-radius:2px 2px 0 0;min-height:2px}
+.bars i.hit{background:var(--audio)}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--video);vertical-align:-1px}
+.leg span.h::before{background:var(--audio)}
+
+/* pistas: qué hay y qué llega */
+.tracks{border-top:2px solid var(--ink)}
+.tr{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:22px 0;border-bottom:1px solid var(--rule)}
+@media(min-width:760px){.tr{grid-template-columns:200px minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:baseline}}
+.state{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.state::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--audio)}
+.state.wip::before{background:transparent;border:2px dashed var(--video)}
+.tr h3{font-size:24px;font-variation-settings:"wdth" 80}
+.tr p{color:var(--mute)}
+
+/* reserva */
+.deal{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);background:var(--ink);color:#fff;border-radius:16px;padding:28px}
+@media(min-width:880px){.deal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:44px;align-items:center}}
+.deal h2{font-size:clamp(34px,5.6vw,58px);font-variation-settings:"wdth" 70;font-weight:900}
+.deal .price{font-size:clamp(56px,9vw,96px);font-weight:900;font-variation-settings:"wdth" 64;line-height:.95;margin-top:18px;font-variant-numeric:tabular-nums}
+.deal .price small{display:block;margin-top:8px;font-size:.24em;font-variation-settings:"wdth" 100;color:#B9BECB;font-weight:600}
+.deal .today{margin-top:12px;color:#B9BECB;font-size:18px}
+.deal .today b{color:var(--mark)}
+.deal ul{list-style:none;padding:0;margin:0 0 26px}
+.deal li{padding:13px 0 13px 30px;border-bottom:1px solid #2E323C;position:relative}
+.deal li::before{content:"";position:absolute;left:0;top:19px;width:14px;height:8px;border-left:3px solid var(--mark);border-bottom:3px solid var(--mark);transform:rotate(-45deg)}
+.deal .btn.go{background:var(--mark);color:var(--ink);border-color:var(--mark);width:100%}
+.deal .btn.go:hover{background:#fff;border-color:#fff}
+.deal .small{font-size:14px;color:#8D93A3;margin-top:12px}
+
+/* creadores */
+.crea{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);border:2px solid var(--ink);border-radius:14px;padding:26px;background:var(--paper)}
+@media(min-width:760px){.crea{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:32px}}
+.crea h2{font-size:30px;font-variation-settings:"wdth" 78}
+.crea p{color:var(--mute);margin-top:8px;max-width:58ch}
+
+/* preguntas */
+.faq{max-width:760px}
+details{border-bottom:1px solid var(--rule)}
+summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-weight:700;font-size:19px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:26px;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg);top:31px}
+details p{color:var(--mute);padding:0 0 22px;max-width:62ch}
+
+footer{margin-top:90px;border-top:2px solid var(--ink);padding:26px 0 40px;font-size:15px;color:var(--mute)}
+footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<style>
-nav{border-bottom:1px solid var(--line)}
-nav .w{display:flex;justify-content:space-between;align-items:center;min-height:60px}
-nav b{font-weight:800;font-size:18px}
-nav b span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero{padding:48px 0 34px;text-align:center}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mut);margin-bottom:18px}
-.hero h1{font-size:clamp(34px,7vw,60px);font-weight:800;max-width:16ch;margin:0 auto 16px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mut);max-width:56ch;margin:0 auto 26px;font-size:18px}
-.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-</style>
-<nav><div class="w"><b>Clipéalo<span>.ai</span></b><a href="/" style="color:var(--mut);text-decoration:none;font-size:15px">Probar gratis →</a></div></nav>
-<header class="hero"><div class="w">
-<div class="tag">Para clippers en español · acceso anticipado</div>
-<h1>Clips que <em>cobran</em>, sin pasarte el día editando</h1>
-<p>El clipping paga por cada mil visitas de tus clips. Clipéalo te ayuda a sacar más clips en menos tiempo y a saber cuánto llevas ganado en cada campaña.</p>
-<div class="ctas"><a class="btn main" id="ctaTop" href="#reserva">Reservar plaza de fundador</a><a class="btn sec" href="#calcula">¿Cuánto puedo ganar?</a></div>
-</div></header>
-
-<style>
-.calc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:30px}}
-.calc h2{font-size:26px;margin-bottom:6px}
-label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-label span{color:var(--mut);font-weight:400}
-input{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0b16;color:var(--fg)}
-.out{background:#0b0b16;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:center}
-.out small{color:var(--mut)}
-.out b{font-size:clamp(40px,8vw,58px);font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;margin:6px 0}
-.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
-section.s{padding:30px 0}
-</style>
-<section class="s" id="calcula"><div class="w">
-<div class="calc">
-<form id="f" autocomplete="off">
-<h2>Calculadora de clipping</h2>
-<p class="hint" style="margin:0">Las campañas pagan una tarifa fija por cada 1.000 visitas aprobadas.</p>
-<label for="c">Clips que publicas al mes</label><input id="c" type="number" min="0" step="1" value="60" inputmode="numeric">
-<label for="v">Visitas medias por clip</label><input id="v" type="number" min="0" step="500" value="5000" inputmode="numeric">
-<label for="cpm">Pago por 1.000 visitas <span>(en dólares)</span></label><input id="cpm" type="number" min="0" step="0.05" value="1" inputmode="decimal">
-<p class="hint">En noviembre de 2026 la tarifa típica rondaba 1 $ por cada 1.000 visitas en las campañas del mayor mercado de clipping. Muchas campañas ponen un mínimo de visitas por clip y un máximo de pago.</p>
-</form>
-<div class="out" aria-live="polite">
-<small>Ganarías al mes, aprox.</small>
-<b id="m">300 $</b>
-<small id="detail"></small>
-<p class="hint">Es una estimación: depende de que la campaña apruebe tus clips, de su presupuesto y de las comisiones al retirar. La mayoría de clippers empiezan ganando poco.</p>
+<div class="w top">
+ <a class="logo" href="/"><i aria-hidden="true"></i>Clipéalo</a>
+ <a class="btn alt" href="#reserva">Reservar plaza</a>
 </div>
-</div>
-</div></section>
 
-<style>
-.feat{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.f h3{font-size:19px;margin:8px 0 6px}
-.f p{color:var(--mut);margin:0;font-size:15px}
-.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
-.st.ok{background:rgba(34,211,238,.15);color:var(--ac)}
-.st.soon{background:rgba(232,121,249,.15);color:var(--ac2)}
-.s h2.t{font-size:clamp(26px,4.5vw,36px);margin-bottom:16px}
-</style>
-<section class="s"><div class="w">
-<h2 class="t">Qué tienes y qué llega</h2>
-<div class="feat">
-<div class="f"><span class="st ok">Ya disponible</span><h3>Vertical, subtítulos y voz</h3><p>Formato 1080×1920, subtítulos tipo karaoke y voz en español, desde el navegador.</p></div>
-<div class="f"><span class="st soon">En desarrollo</span><h3>Corta vídeos largos</h3><p>Pegas el vídeo de la campaña y te propone los mejores momentos para convertir en clips.</p></div>
-<div class="f"><span class="st soon">En desarrollo</span><h3>Panel de ganancias</h3><p>Visitas y dinero por campaña y por clip, para saber dónde merece la pena seguir.</p></div>
-</div>
-</div></section>
+<header class="hero">
+ <div class="w">
+  <h1><span>Un vídeo largo.</span><span>Diez clips.</span><span>Cada visita cuenta.</span></h1>
+  <p class="lead">En el clipping te pagan por cada mil visitas de tus clips. Clipéalo te ayuda a sacar más clips con menos edición y a saber cuánto llevas ganado en cada campaña.</p>
+  <div class="ctas">
+   <a class="btn go" href="#reserva">Reservar plaza de fundador</a>
+   <a class="btn alt" href="#calcula">Calcular lo que gano</a>
+  </div>
+ </div>
 
-<style>
-.price{background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(232,121,249,.12));border:1px solid var(--line);border-radius:24px;padding:28px;text-align:center}
-.price .p{font-size:clamp(44px,9vw,64px);font-weight:800;margin:6px 0}
-.price .p small{font-size:18px;color:var(--mut);font-weight:500}
-.price ul{list-style:none;padding:0;margin:16px auto 22px;max-width:420px;text-align:left;color:var(--mut)}
-.price li{padding:7px 0;border-bottom:1px solid var(--line)}
-.price li::before{content:"✓ ";color:var(--ac);font-weight:700}
-</style>
-<section class="s" id="reserva"><div class="w">
-<div class="price">
-<span class="st soon">Plazas de fundador</span>
-<div class="p">9,90 € <small>/ mes</small></div>
-<p style="color:var(--mut);margin:0">Precio de fundador para siempre. <b style="color:var(--fg)">Hoy no pagas nada</b>: reservas tu plaza y te avisamos al abrir.</p>
-<ul><li>Todo lo de Clipéalo, sin límite de vídeos</li><li>Corte de vídeos largos y panel de ganancias en cuanto salgan</li><li>Grupo de clippers en español para compartir campañas</li></ul>
-<div class="ctas"><a class="btn main" id="wa" href="#" target="_blank" rel="noopener">Reservar por WhatsApp</a><a class="btn sec" href="/">Probar Clipéalo gratis</a></div>
-<p class="hint">Escríbenos al 645 46 63 08 si el botón no se abre.</p>
-</div>
-</div></section>
+ <div class="tl" aria-hidden="true">
+  <div class="ruler"><span>00:00</span><span>10:00</span><span>20:00</span><span>30:00</span><span>40:00</span><span>50:00</span><span>59:59</span></div>
+  <div class="track" id="track"><div class="frames" id="frames"></div></div>
+  <svg class="wave" id="wave" viewBox="0 0 1000 46" preserveAspectRatio="none"></svg>
+  <div class="head" id="head"></div>
+  <div class="read"><span>Directo de 1 hora</span><span><strong id="cut">0</strong> clips de 30 a 60 segundos</span></div>
+ </div>
+</header>
 
-<style>
-.crea{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.crea h2{font-size:24px;margin-bottom:6px}
-.crea p{color:var(--mut);margin:0;max-width:56ch}
-details{border-bottom:1px solid var(--line);padding:14px 0}
-summary{font-weight:600;cursor:pointer;min-height:30px}
-details p{color:var(--mut);margin:8px 0 0}
-footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0;color:var(--mut);font-size:14px}
-</style>
-<section class="s"><div class="w">
-<div class="crea"><div><h2>¿Eres creador o tienes un negocio?</h2><p>Si quieres que otros corten tus vídeos y los muevan por Instagram, TikTok y YouTube, te montamos la campaña de clipping y la gestionamos.</p></div><a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener">Quiero mi campaña</a></div>
-</div></section>
+<section id="calcula">
+ <div class="w">
+  <div class="sh">
+   <h2>Tu mes, en números</h2>
+   <p>Mueve las barras con tus datos. Cada campaña paga una tarifa por cada 1.000 visitas aprobadas.</p>
+  </div>
+  <div class="calc">
+   <form id="f" autocomplete="off">
+    <div class="field"><label for="c">Clips que publicas al mes <output id="oc" for="c" class="num">60</output></label><input id="c" type="range" min="5" max="300" step="5" value="60"></div>
+    <div class="field"><label for="v">Visitas medias por clip <output id="ov" for="v" class="num">5.000</output></label><input id="v" type="range" min="500" max="50000" step="500" value="5000"></div>
+    <div class="field"><label for="cpm">Pago por 1.000 visitas <output id="ocpm" for="cpm" class="num">1,00 $</output></label><input id="cpm" type="range" min="0.25" max="3" step="0.05" value="1"></div>
+    <p class="note">En noviembre de 2026 la tarifa típica de las campañas grandes rondaba 1 $ por cada 1.000 visitas. Muchas piden un mínimo de visitas por clip y ponen un tope de pago.</p>
+   </form>
+   <div class="res" aria-live="polite">
+    <div class="money num" id="m">300 $<small>al mes</small></div>
+    <p id="detail" class="num" style="font-size:17px"></p>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="leg" aria-hidden="true"><span>Cada barra es un clip</span><span class="h">Los pocos que despegan</span></div>
+    <p class="note">Es una estimación. Las visitas no se reparten por igual: unos pocos clips se llevan casi todo. Depende también de que la campaña apruebe tus clips, de su presupuesto y de las comisiones al retirar. Casi todo el mundo empieza ganando poco.</p>
+   </div>
+  </div>
+ </div>
+</section>
 
-<section class="s"><div class="w" style="max-width:760px">
-<h2 class="t">Preguntas frecuentes</h2>
-<details><summary>¿Qué es el clipping?</summary><p>Cortar fragmentos de vídeos largos de un creador o marca y publicarlos como clips cortos. El creador paga una tarifa por cada 1.000 visitas que consiguen tus clips dentro de su campaña.</p></details>
-<details><summary>¿Puedo clipear a cualquier creador?</summary><p>No. Solo dentro de campañas en las que el creador o la marca autoriza y paga por sus clips. Publicar vídeos ajenos sin permiso puede acabar en denuncias por derechos de autor.</p></details>
-<details><summary>¿Cuánto se gana de verdad?</summary><p>Depende de tus visitas y de la tarifa de cada campaña. Al principio se gana poco: lo que marca la diferencia es publicar mucho y aprender qué momentos funcionan. Usa la calculadora para ver tu caso.</p></details>
-<details><summary>¿Cuándo abre la versión para clippers?</summary><p>Estamos construyéndola. Quien reserva plaza la prueba primero y mantiene el precio de fundador.</p></details>
-</div></section>
-<footer><div class="w">Clipéalo.ai · Hecho por <a href="https://andresrendon.com">Andrés AI Studio</a> · L'Hospitalet de Llobregat</div></footer>
+<section>
+ <div class="w">
+  <div class="sh">
+   <h2>Lo que tienes hoy y lo que llega</h2>
+   <p>Sin humo: esto es lo que funciona ya y lo que estamos construyendo.</p>
+  </div>
+  <div class="tracks">
+   <div class="tr"><span class="state">Funciona ya</span><h3>Vertical con subtítulos y voz</h3><p>Formato 1080×1920, subtítulos palabra a palabra y voz en español, todo desde el navegador del móvil.</p></div>
+   <div class="tr"><span class="state wip">En desarrollo</span><h3>Corte de vídeos largos</h3><p>Pegas el vídeo de la campaña y te marca los momentos con más gancho para convertirlos en clips.</p></div>
+   <div class="tr"><span class="state wip">En desarrollo</span><h3>Panel de ganancias</h3><p>Visitas y dinero por campaña y por clip, para saber en qué campañas merece la pena seguir.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="reserva">
+ <div class="w">
+  <div class="deal">
+   <div>
+    <h2>Plazas de fundador</h2>
+    <div class="price num">9,90 €<small>al mes, para siempre</small></div>
+    <p class="today"><b>Hoy no pagas nada.</b> Reservas tu plaza y te escribimos cuando abra la versión para clippers.</p>
+   </div>
+   <div>
+    <ul>
+     <li>Clipéalo sin límite de vídeos</li>
+     <li>Corte de vídeos largos y panel de ganancias en cuanto salgan</li>
+     <li>Grupo de clippers en español para compartir campañas</li>
+    </ul>
+    <a class="btn go" id="wa" href="https://wa.me/34645466308" target="_blank" rel="noopener"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Reservar por WhatsApp</a>
+    <p class="small">Si no se abre, escribe al 645 46 63 08.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <div class="crea">
+   <div>
+    <h2>¿Tienes contenido largo y quieres clippers?</h2>
+    <p>Si eres creador o tienes un negocio, montamos tu campaña de clipping para que otros corten tus vídeos y los muevan por Instagram, TikTok y YouTube Shorts.</p>
+   </div>
+   <a class="btn alt" id="wa2" href="https://wa.me/34645466308" target="_blank" rel="noopener">Pedir mi campaña</a>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w faq">
+  <div class="sh"><h2>Preguntas</h2></div>
+  <details><summary>¿Qué es el clipping?</summary><p>Cortar fragmentos de vídeos largos de un creador o una marca y publicarlos como clips cortos. El creador paga una tarifa por cada 1.000 visitas que consiguen tus clips dentro de su campaña.</p></details>
+  <details><summary>¿Puedo clipear a cualquier creador?</summary><p>No. Solo dentro de campañas en las que el creador o la marca da permiso y paga por los clips. Subir vídeos ajenos sin permiso puede acabar en reclamaciones por derechos de autor y cuentas cerradas.</p></details>
+  <details><summary>¿Cuánto se gana de verdad?</summary><p>Depende de tus visitas y de la tarifa de cada campaña. Al principio se gana poco. Lo que marca la diferencia es publicar mucho y aprender qué momentos enganchan. Prueba la calculadora con tus números.</p></details>
+  <details><summary>¿Cuándo abre la versión para clippers?</summary><p>La estamos construyendo. Quien reserva plaza la prueba antes que nadie y mantiene el precio de fundador.</p></details>
+ </div>
+</section>
+
+<footer><div class="w"><span>Clipéalo, hecho en L'Hospitalet de Llobregat por <a href="https://andresrendon.com">Andrés AI Studio</a></span><a href="/">Probar Clipéalo gratis</a></div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const fmt=v=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(v);
-function draw(){const c=Math.max(0,+$("c").value||0),v=Math.max(0,+$("v").value||0),cpm=Math.max(0,+$("cpm").value||0);
-const views=c*v,m=views/1000*cpm;$("m").textContent=fmt(m);
-$("detail").textContent=`${views.toLocaleString("es-ES")} visitas al mes · unos ${fmt(m*12)} al año`;}
-$("f").addEventListener("input",draw);$("f").addEventListener("submit",e=>e.preventDefault());draw();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* WhatsApp */
 const W="https://wa.me/34645466308?text=";
 $("wa").href=W+encodeURIComponent("Hola, quiero reservar mi plaza de fundador en Clipéalo para clippers.");
-$("wa2").href=W+encodeURIComponent("Hola, tengo contenido y quiero una campaña de clipping.");
+$("wa2").href=W+encodeURIComponent("Hola, tengo contenido largo y quiero una campaña de clipping.");
+
+/* línea de tiempo de la portada */
+const N=innerWidth<700?24:48, frames=$("frames");
+frames.style.setProperty("--n",N);
+const tones=["#2B2F3A","#343947","#3D4352","#2F3340","#454C5D"];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let i=0;i<N;i++){const b=document.createElement("b");b.style.setProperty("--c",tones[Math.floor(rnd()*tones.length)]);frames.appendChild(b)}
+const CLIPS=[[.04,.09],[.13,.17],[.22,.27],[.31,.35],[.41,.46],[.5,.54],[.6,.65],[.7,.74],[.79,.84],[.9,.95]];
+const track=$("track");
+CLIPS.forEach(([a,z],i)=>{const d=document.createElement("div");d.className="clip";d.style.left=a*100+"%";d.style.width=(z-a)*100+"%";
+ const s=Math.round(a*3600),mm=String(Math.floor(s/60)).padStart(2,"0"),ss=String(s%60).padStart(2,"0");
+ d.innerHTML=`<em>${mm}:${ss}</em>`;if(innerWidth<700)d.querySelector("em").remove();track.appendChild(d)});
+/* forma de onda */
+let p="M0 23";for(let x=0;x<=1000;x+=4){const t=x/1000,loud=CLIPS.some(([a,z])=>t>=a&&t<=z)?1:.45;const h=(4+rnd()*18)*loud;p+=` M${x} ${23-h} L${x} ${23+h}`}
+$("wave").innerHTML=`<path d="${p}" stroke="#13976A" stroke-width="2.2" stroke-linecap="round"/>`;
+/* un único recorrido del cabezal */
+const clipEls=[...track.querySelectorAll(".clip")],head=$("head"),cut=$("cut");
+function place(t){const w=track.clientWidth;head.style.transform=`translateX(${t*w}px)`;let n=0;clipEls.forEach((el,i)=>{const on=t>=CLIPS[i][1];el.classList.toggle("on",on);if(on)n++});cut.textContent=n}
+if(reduce){place(1)}else{const D=4200;let t0;const step=ts=>{t0??=ts;const k=Math.min(1,(ts-t0)/D);place(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);if(k<1)requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),500)}
+addEventListener("resize",()=>place(+cut.textContent===10?1:0));
+
+/* calculadora */
+const usd=v=>v.toLocaleString("es-ES",{maximumFractionDigits:v<100?2:0,minimumFractionDigits:v<100?2:0})+" $";
+const n0=v=>v.toLocaleString("es-ES",{useGrouping:"always"});
+/* reparto típico: pocos clips se llevan la mayoría de visitas (se mantiene la media) */
+function shares(c){const w=[];for(let i=0;i<c;i++){const x=Math.sin((i+1)*12.9898)*43758.5453,r=x-Math.floor(x);w.push(r>.92?6:r>.75?1.6:.45+r*.6)}const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x*c/s)}
+function draw(){const c=+$("c").value,v=+$("v").value,cpm=+$("cpm").value;
+ $("oc").textContent=n0(c);$("ov").textContent=n0(v);$("ocpm").textContent=usd(cpm);
+ const views=c*v,m=views/1000*cpm;
+ $("m").innerHTML=`${usd(m)}<small>al mes</small>`;
+ $("detail").textContent=`${n0(views)} visitas al mes, unos ${usd(m*12)} al año.`;
+ const sh=shares(c),mx=Math.max(...sh),bars=$("bars");
+ bars.innerHTML=sh.map(x=>`<i class="${x===mx||x>2?"hit":""}" style="height:${Math.max(2,x/mx*100)}%"></i>`).join("");}
+$("f").addEventListener("input",draw);$("f").addEventListener("submit",e=>e.preventDefault());draw();
 }
 </script>
 </body>
